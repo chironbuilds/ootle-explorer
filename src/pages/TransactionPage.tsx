@@ -252,6 +252,18 @@ export default function TransactionPage() {
             <span className="text-danger">{tx.rejected_reason}</span>
           </KeyValueRow>
         )}
+        {body.schemaVersion !== null && (
+          <KeyValueRow label="Format">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="tabular">V{body.schemaVersion}</span>
+              <span className="text-xs text-ink-faint">
+                {body.schemaVersion >= 2
+                  ? `each of the ${body.signatureCount} signature${body.signatureCount === 1 ? "" : "s"} also commits to the full signer set`
+                  : "legacy format: signatures commit to the transaction only"}
+              </span>
+            </span>
+          </KeyValueRow>
+        )}
         {body.network !== null && <KeyValueRow label="Network byte">{body.network}</KeyValueRow>}
         {(body.minEpoch !== null || body.maxEpoch !== null) && (
           <KeyValueRow label="Epoch window">
