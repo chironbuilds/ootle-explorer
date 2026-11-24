@@ -104,7 +104,9 @@ export function Layout() {
           <NavLink to="/" className="flex shrink-0 items-center gap-2.5">
             <Logo />
             <span className="font-display text-[1.15rem] font-semibold tracking-tight text-ink">Veil</span>
-            <span className="hidden font-body text-xs text-ink-faint xl:inline">Ootle Explorer</span>
+            <span className="hidden font-body text-xs text-ink-faint sm:inline">
+              <span className="hidden xl:inline">Ootle Explorer · </span>by Erebus Lab
+            </span>
           </NavLink>
 
           <nav className="hidden items-center gap-1 md:flex">
@@ -170,7 +172,7 @@ export function Layout() {
           <a href={INDEXER_URL} className="text-ink-dim hover:text-accent" target="_blank" rel="noreferrer">
             {new URL(INDEXER_URL).host}
           </a>
-          . Independent, unofficial project.
+          . Built by Erebus Lab. Independent, unofficial project.
           {HAS_OTHER_EXPLORER && (
             <>
               {" "}
