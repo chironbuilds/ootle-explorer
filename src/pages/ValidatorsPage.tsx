@@ -7,6 +7,15 @@ import { Hash } from "../components/Hash";
 import { Disclosure } from "../components/Disclosure";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { TICKER } from "../lib/network";
+import { VALIDATOR_OPERATOR, VALIDATOR_OPERATOR_NOTE } from "../lib/validatorOperator";
+
+function OperatorBadge() {
+  return (
+    <Badge tone="accent" title={VALIDATOR_OPERATOR_NOTE}>
+      {VALIDATOR_OPERATOR}
+    </Badge>
+  );
+}
 
 /** One segment per validator, sized by its share of total vote power -- a consensus set this small
    is legible directly as a stacked bar, no chart library needed. Colors cycle through the app's
@@ -36,6 +45,10 @@ function VotePowerDistribution({ validators }: { validators: Validator[] }) {
           />
         ))}
       </div>
+      <p className="mt-2.5 text-xs text-ink-faint">
+        All {validators.length} validator{validators.length === 1 ? " is" : "s are"} run by <span className="text-ink-dim">{VALIDATOR_OPERATOR}</span>, so
+        one entity controls 100% of vote power.
+      </p>
     </Card>
   );
 }
@@ -63,7 +76,8 @@ export default function ValidatorsPage() {
       <PageHeader title="Validators" sub={query.data ? `Active at epoch ${query.data.epoch.toLocaleString()}` : "Active validator set"} />
 
       {query.data && (
-        <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatTile label="Operator" value={VALIDATOR_OPERATOR} sub="single entity · runs every validator" accent="accent" />
           <StatTile label="Validators" value={validators.length} sub={`epoch ${query.data.epoch.toLocaleString()}`} accent="accent" />
           <StatTile label="Total vote power" value={totalVotePower.toLocaleString()} accent="veil" />
           <StatTile label="Fee claim pools" value={groups.length} sub="across all shards" accent="reveal" />
@@ -76,8 +90,9 @@ export default function ValidatorsPage() {
       {query.isError && <ErrorBlock message={(query.error as Error).message} />}
       {query.data && (
         <Card className="mb-8">
-          <div className="hidden grid-cols-[minmax(0,2fr)_140px_120px_110px] gap-3 border-b border-border-soft px-5 py-2.5 text-xs font-medium uppercase tracking-wide text-ink-faint sm:grid">
+          <div className="hidden grid-cols-[minmax(0,2fr)_110px_140px_120px_110px] gap-3 border-b border-border-soft px-5 py-2.5 text-xs font-medium uppercase tracking-wide text-ink-faint sm:grid">
             <span>Public key</span>
+            <span>Operator</span>
             <span>Shard group</span>
             <span>Since epoch</span>
             <span className="text-right">Vote power</span>
@@ -87,8 +102,11 @@ export default function ValidatorsPage() {
               key={v.public_key}
               className="border-b border-border-soft last:border-0"
               summary={
-                <div className="grid w-full grid-cols-1 gap-1.5 sm:grid-cols-[minmax(0,2fr)_140px_120px_110px] sm:items-center sm:gap-3">
+                <div className="grid w-full grid-cols-1 gap-1.5 sm:grid-cols-[minmax(0,2fr)_110px_140px_120px_110px] sm:items-center sm:gap-3">
                   <Hash value={v.public_key} link={false} />
+                  <span>
+                    <OperatorBadge />
+                  </span>
                   <span className="tabular text-xs text-ink-dim">
                     {v.shard_group.start}–{v.shard_group.end_inclusive}
                   </span>
@@ -98,6 +116,12 @@ export default function ValidatorsPage() {
               }
             >
               <div className="rounded-lg border border-border-soft">
+                <KeyValueRow label="Operator">
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <OperatorBadge />
+                    <span className="text-xs text-ink-faint">runs every validator in the set</span>
+                  </span>
+                </KeyValueRow>
                 <KeyValueRow label="Peer ID">
                   <span className="font-mono text-xs text-ink">{v.peer_id}</span>
                 </KeyValueRow>
